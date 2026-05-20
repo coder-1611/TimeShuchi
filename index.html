@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeShuchi</title>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Login ── */
+    #login-screen {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .login-card h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .login-card .subtitle {
+      color: #888;
+      font-size: 0.95rem;
+      margin-bottom: 36px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #cffafe;
+      border-radius: 12px;
+      font-size: 1rem;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #f0fdfa;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .form-group select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2306b6d4' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    .form-group select:focus,
+    .form-group input:focus {
+      border-color: #06b6d4;
+      background: #fff;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-login:hover  { opacity: 0.9; }
+    .btn-login:active { transform: scale(0.98); }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 14px;
+      min-height: 20px;
+    }
+
+    /* ── Chat ── */
+    #chat-screen {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      max-width: 700px;
+      background: #fff;
+      box-shadow: 0 0 80px rgba(0,0,0,0.25);
+    }
+
+    body.in-chat {
+      align-items: stretch;
+      padding: 0;
+    }
+
+    body.in-chat #chat-screen {
+      display: flex;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .chat-header-left h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .chat-header-left span {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .btn-logout {
+      background: rgba(255,255,255,0.25);
+      border: 2px solid rgba(255,255,255,0.6);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover { background: rgba(255,255,255,0.4); }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f0fdfa;
+    }
+
+    .messages-area::-webkit-scrollbar { width: 6px; }
+    .messages-area::-webkit-scrollbar-track { background: transparent; }
+    .messages-area::-webkit-scrollbar-thumb { background: #a7f3d0; border-radius: 3px; }
+
+    .empty-state {
+      text-align: center;
+      color: #bbb;
+      margin: auto;
+      font-size: 0.95rem;
+    }
+
+    .bubble-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .bubble-row.sent { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .avatar.shuchi      { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+    .avatar.rathnakara  { background: linear-gradient(135deg, #10b981, #84cc16); }
+
+    .bubble-wrap { max-width: 68%; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .bubble-row.sent .bubble {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble-row.received .bubble {
+      background: #fff;
+      color: #333;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .bubble-meta {
+      font-size: 0.72rem;
+      color: #aaa;
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .bubble-row.sent .bubble-meta { text-align: right; }
+
+    .input-bar {
+      display: flex;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #fff;
+      border-top: 2px solid #ccfbf1;
+      flex-shrink: 0;
+    }
+
+    #msg-input {
+      flex: 1;
+      padding: 13px 18px;
+      border: 2px solid #cffafe;
+      border-radius: 24px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #f0fdfa;
+    }
+
+    #msg-input:focus { border-color: #06b6d4; background: #fff; }
+
+    .btn-send {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #06b6d4, #10b981);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover  { opacity: 0.9; }
+    .btn-send:active { transform: scale(0.93); }
+
+    @media (max-width: 500px) {
+      .login-card { padding: 36px 24px; }
+      #chat-screen { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Login Screen ── -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>TimeShuchi</h1>
+      <p class="subtitle">Just for us 💬</p>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="username">Who are you?</label>
+          <select id="username" name="username">
+            <option value="Shuchi">Shuchi</option>
+            <option value="Rathnakara">Rathnakara</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn-login">Let me in →</button>
+        <p class="error-msg" id="error-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Chat Screen ── -->
+  <div id="chat-screen">
+    <header class="chat-header">
+      <div class="chat-header-left">
+        <h2 id="chat-username"></h2>
+        <span id="chat-with"></span>
+      </div>
+      <button class="btn-logout" id="btn-logout">Logout</button>
+    </header>
+
+    <div class="messages-area" id="messages-area">
+      <p class="empty-state">Connecting…</p>
+    </div>
+
+    <div class="input-bar">
+      <input
+        type="text"
+        id="msg-input"
+        placeholder="Type a message…"
+        autocomplete="off"
+        maxlength="1000"
+      />
+      <button class="btn-send" id="btn-send" aria-label="Send">&#10148;</button>
+    </div>
+  </div>
+
+  <script>
+    const DB   = "https://timesaksham-default-rtdb.firebaseio.com";
+    const PATH = "timeshuchi-messages";
+
+    const USERS = {
+      Shuchi:     { password: "123" },
+      Rathnakara: { password: "123" }
+    };
+
+    let currentUser = localStorage.getItem("tshUser");
+    let sse = null;
+    let allMessages = {};
+
+    // ── Screens ────────────────────────────────────────────────────────────
+    function showChat(user) {
+      currentUser = user;
+      const other = user === "Shuchi" ? "Rathnakara" : "Shuchi";
+
+      document.getElementById("chat-username").textContent = user;
+      document.getElementById("chat-with").textContent = `Chatting with ${other}`;
+      document.getElementById("login-screen").style.display = "none";
+      document.getElementById("chat-screen").style.display = "flex";
+      document.body.classList.add("in-chat");
+
+      listenForMessages(user, other);
+      document.getElementById("msg-input").focus();
+    }
+
+    function showLogin() {
+      if (sse) { sse.close(); sse = null; }
+      allMessages = {};
+      currentUser = null;
+      document.getElementById("login-screen").style.display = "flex";
+      document.getElementById("chat-screen").style.display = "none";
+      document.body.classList.remove("in-chat");
+      document.getElementById("password").value = "";
+      document.getElementById("error-msg").textContent = "";
+    }
+
+    // ── Login ──────────────────────────────────────────────────────────────
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const errorEl  = document.getElementById("error-msg");
+
+      if (USERS[username] && USERS[username].password === password) {
+        localStorage.setItem("tshUser", username);
+        showChat(username);
+      } else {
+        errorEl.textContent = "Wrong password. Try again!";
+        document.getElementById("password").value = "";
+        document.getElementById("password").focus();
+      }
+    });
+
+    document.getElementById("password").addEventListener("input", function () {
+      document.getElementById("error-msg").textContent = "";
+    });
+
+    // ── Logout ─────────────────────────────────────────────────────────────
+    document.getElementById("btn-logout").addEventListener("click", function () {
+      localStorage.removeItem("tshUser");
+      showLogin();
+    });
+
+    // ── Rendering ──────────────────────────────────────────────────────────
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const h = d.getHours(), m = d.getMinutes();
+      const ampm = h >= 12 ? "PM" : "AM";
+      return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${ampm}`;
+    }
+
+    function renderMessages(me, other) {
+      const area = document.getElementById("messages-area");
+
+      const msgs = Object.entries(allMessages)
+        .map(([id, val]) => ({ id, ...val }))
+        .filter(m => (m.from === me && m.to === other) ||
+                     (m.from === other && m.to === me))
+        .sort((a, b) => a.timestamp - b.timestamp);
+
+      area.innerHTML = "";
+      if (msgs.length === 0) {
+        area.innerHTML = '<p class="empty-state">No messages yet. Say hello!</p>';
+        return;
+      }
+
+      msgs.forEach(function (m) {
+        const isSent = m.from === me;
+        const row    = document.createElement("div");
+        row.className = `bubble-row ${isSent ? "sent" : "received"}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = `avatar ${m.from.toLowerCase()}`;
+        avatar.textContent = m.from.charAt(0);
+
+        const wrap   = document.createElement("div");
+        wrap.className = "bubble-wrap";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = m.text;
+
+        const meta = document.createElement("div");
+        meta.className = "bubble-meta";
+        meta.textContent = formatTime(m.timestamp);
+
+        wrap.appendChild(bubble);
+        wrap.appendChild(meta);
+        row.appendChild(avatar);
+        row.appendChild(wrap);
+        area.appendChild(row);
+      });
+
+      area.scrollTop = area.scrollHeight;
+    }
+
+    // ── Real-time listener via SSE ─────────────────────────────────────────
+    function listenForMessages(me, other) {
+      allMessages = {};
+      document.getElementById("messages-area").innerHTML =
+        '<p class="empty-state">Connecting…</p>';
+
+      sse = new EventSource(`${DB}/${PATH}.json`);
+
+      sse.addEventListener("put", function (e) {
+        const payload = JSON.parse(e.data);
+        if (payload.path === "/") {
+          allMessages = payload.data || {};
+        } else {
+          const key = payload.path.slice(1);
+          if (payload.data === null) delete allMessages[key];
+          else allMessages[key] = payload.data;
+        }
+        renderMessages(me, other);
+      });
+
+      sse.addEventListener("patch", function (e) {
+        const payload = JSON.parse(e.data);
+        Object.assign(allMessages, payload.data || {});
+        renderMessages(me, other);
+      });
+    }
+
+    // ── Send ───────────────────────────────────────────────────────────────
+    function sendMessage() {
+      const input = document.getElementById("msg-input");
+      const text  = input.value.trim();
+      if (!text || !currentUser) return;
+
+      const other = currentUser === "Shuchi" ? "Rathnakara" : "Shuchi";
+      fetch(`${DB}/${PATH}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ from: currentUser, to: other, text, timestamp: Date.now() })
+      });
+
+      input.value = "";
+      input.focus();
+    }
+
+    document.getElementById("btn-send").addEventListener("click", sendMessage);
+    document.getElementById("msg-input").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+
+    // ── Init ───────────────────────────────────────────────────────────────
+    if (currentUser && USERS[currentUser]) showChat(currentUser);
+  </script>
+</body>
+</html>
